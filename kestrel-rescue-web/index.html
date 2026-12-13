@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kestrel Rescue</title>
+<meta name="claude:search" content="A realistic 3D helicopter search-and-rescue flight simulator. Fly a twin-engine rescue helicopter around a mountainous island, hover over hikers, climbers and people in the sea, winch them up on the rescue hoist and land on the hospital roof. Works with touch sticks on phones and keyboard, mouse or gamepad on computers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kestrel Rescue">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-DhcPeOF_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-pe1hJXGr.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="loader" class="screen">
+  <div class="load-box">
+    <h1 class="brand">Kestrel Rescue</h1>
+    <p class="sub">Preparing the island</p>
+    <div class="bar"><i id="load-bar"></i></div>
+    <p id="load-text" class="small">Loading terrain…</p>
+  </div>
+</div>
+
+<div id="menu" class="screen hidden">
+  <div class="menu-panel">
+    <h1 class="brand big">Kestrel Rescue</h1>
+    <p class="lead">Fly search and rescue on Kestrel Island. Find people in trouble on the mountains, cliffs and sea, winch them aboard and get them to the hospital roof.</p>
+    <div class="menu-buttons">
+      <button id="btn-shift" class="primary">Start rescue shift</button>
+      <button id="btn-free">Free flight</button>
+      <button id="btn-settings">Settings</button>
+      <button id="btn-help">How to fly</button>
+    </div>
+    <p class="small" id="menu-stats"></p>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden">
+  <div class="sheet">
+    <h2>Settings</h2>
+    <div class="row"><label>Flight assist</label>
+      <div class="seg" data-key="assist">
+        <button data-v="easy">Easy</button><button data-v="standard">Standard</button><button data-v="realistic">Realistic</button>
+      </div></div>
+    <p class="hint" id="assist-hint"></p>
+    <div class="row"><label>Time of day</label>
+      <div class="seg" data-key="time">
+        <button data-v="morning">Morning</button><button data-v="midday">Midday</button><button data-v="sunset">Golden hour</button>
+      </div></div>
+    <div class="row"><label>Wind</label>
+      <div class="seg" data-key="wind">
+        <button data-v="calm">Calm</button><button data-v="breezy">Breezy</button><button data-v="gusty">Gusty</button>
+      </div></div>
+    <div class="row"><label>Graphics</label>
+      <div class="seg" data-key="quality">
+        <button data-v="auto">Auto</button><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button><button data-v="ultra">Ultra</button>
+      </div></div>
+    <div class="row"><label for="vol">Sound</label><input id="vol" type="range" min="0" max="1" step="0.05"></div>
+    <div class="row"><label for="fps">Show frame rate</label><input id="fps" type="checkbox"></div>
+    <div class="sheet-buttons"><button id="settings-close" class="primary">Done</button></div>
+  </div>
+</div>
+
+<div id="help" class="screen hidden">
+  <div class="sheet wide">
+    <h2>How to fly</h2>
+    <div class="help-grid">
+      <section>
+        <h3>Touch</h3>
+        <p><b>Left stick:</b> up/down is the collective (power), left/right turns with the tail rotor pedals.</p>
+        <p><b>Right stick:</b> the cyclic. Push to tilt and move the helicopter.</p>
+        <p><b>Hoist buttons:</b> hold the down or up arrow to lower or raise the rescuer.</p>
+        <p>Drag anywhere else to look around. Pinch to zoom.</p>
+      </section>
+      <section>
+        <h3>Keyboard</h3>
+        <p><b>W A S D:</b> cyclic &nbsp; <b>Q E:</b> pedals</p>
+        <p><b>↑ ↓ or R F:</b> collective up/down</p>
+        <p><b>Z / X:</b> lower / raise the hoist</p>
+        <p><b>C:</b> camera &nbsp; <b>M:</b> map &nbsp; <b>T:</b> trim &nbsp; <b>L:</b> searchlight &nbsp; <b>P/Esc:</b> pause</p>
+        <p>Mouse drag to look, wheel to zoom. Gamepads work too.</p>
+      </section>
+      <section>
+        <h3>A rescue</h3>
+        <p>1. Follow the marker. Orange smoke shows the wind.</p>
+        <p>2. Come to a steady hover 15 to 40 m above the person, nose into the wind.</p>
+        <p>3. Lower the rescuer until they reach the casualty, hold the hover while they are secured.</p>
+        <p>4. Winch them up, then land gently on the hospital roof pad.</p>
+      </section>
+    </div>
+    <div class="sheet-buttons"><button id="help-close" class="primary">Got it</button></div>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <canvas id="hdg" width="520" height="56"></canvas>
+  <div id="h-left" class="tape">
+    <div class="v"><span id="h-ias">0</span><small>KT</small></div>
+    <div class="v sm"><span id="h-vs">0</span><small>FPM</small></div>
+  </div>
+  <div id="h-right" class="tape">
+    <div class="v"><span id="h-alt">0</span><small>FT</small></div>
+    <div class="v sm"><span id="h-ra">0</span><small>FT AGL</small></div>
+  </div>
+  <div id="h-eng">
+    <div class="gauge"><label>TQ</label><div class="gbar"><i id="g-tq"></i><b class="lim"></b></div><span id="h-tq">0</span></div>
+    <div class="gauge"><label>NR</label><div class="gbar"><i id="g-nr"></i></div><span id="h-nr">0</span></div>
+    <div class="gauge"><label>COL</label><div class="gbar"><i id="g-col"></i></div><span id="h-col">0</span></div>
+  </div>
+  <div id="mission" class="card hidden">
+    <div class="m-head"><b id="m-title"></b><span id="m-time"></span></div>
+    <p id="m-text"></p>
+    <div class="m-meta"><span id="m-dist"></span><span id="m-cond"></span></div>
+  </div>
+  <div id="hoist" class="card hidden">
+    <div class="m-head"><b>Hoist</b><span id="hs-len">0.0 m</span></div>
+    <p id="hs-state"></p>
+    <div class="bar small"><i id="hs-bar"></i></div>
+  </div>
+  <div id="warn"></div>
+  <div id="toast"></div>
+  <canvas id="minimap" width="300" height="300" class="hidden"></canvas>
+  <div id="top-buttons">
+    <button id="b-cam" aria-label="Change camera">Camera</button>
+    <button id="b-map" aria-label="Toggle map">Map</button>
+    <button id="b-pause" aria-label="Pause">Pause</button>
+  </div>
+  <div id="fps-meter" class="hidden"></div>
+  <div id="marker" class="hidden"><i></i><span></span></div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="stick-l" class="stick"><div class="base"><div class="knob"></div><div class="col-ind"><i></i></div></div><span>Collective · Pedals</span></div>
+  <div id="stick-r" class="stick"><div class="base"><div class="knob"></div></div><span>Cyclic</span></div>
+  <div id="hoist-btns">
+    <button id="t-up" aria-label="Raise hoist">▲</button>
+    <button id="t-down" aria-label="Lower hoist">▼</button>
+  </div>
+  <button id="t-trim" class="pill">Trim</button>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="sheet">
+    <h2>Paused</h2>
+    <div class="menu-buttons">
+      <button id="p-resume" class="primary">Resume</button>
+      <button id="p-restart">Restart</button>
+      <button id="p-settings">Settings</button>
+      <button id="p-help">How to fly</button>
+      <button id="p-exit">Exit to menu</button>
+    </div>
+  </div>
+</div>
+
+<div id="result" class="screen hidden">
+  <div class="sheet">
+    <h2 id="r-title"></h2>
+    <p id="r-text"></p>
+    <div id="r-stats"></div>
+    <div class="menu-buttons">
+      <button id="r-next" class="primary">Next call</button>
+      <button id="r-retry">Try again</button>
+      <button id="r-menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotate" class="hidden"><p>Turn your phone sideways to fly</p></div>
+
+</body>
+</html>
